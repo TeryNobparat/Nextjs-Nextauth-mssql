@@ -3,7 +3,7 @@ import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import React, { createContext, useContext, useState } from "react";
 
-import { UserSignIn } from "@/components/interfaces/user";
+import { UserSignIn } from "@/interface/user";
 
 
 
@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.log(data)
         Cookies.set("auth_token", data.access_token);
         Cookies.set("temp_logging", JSON.stringify(data));
-        router.push("/");
+        router.push("/dashboard");
     };
 
     const logout = () => {

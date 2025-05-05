@@ -32,7 +32,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem
 } from "@/components/ui/sidebar"
-import { ModeToggle } from "./toggle-mode"
 
 const data = {
   user: {
@@ -163,7 +162,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             >
               <a href="#">
                 <IconInnerShadowTop className="!size-5" />
-                <span className="text-base font-semibold">FA Monitor <ModeToggle /></span>
+                <span className="text-base font-semibold">FA Monitor</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
