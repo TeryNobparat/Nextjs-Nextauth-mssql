@@ -10,12 +10,17 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { RBACClient } from "@/services/rbac_control/rbac_service"
 import { ColumnDef } from "@tanstack/react-table"
+import Cookies from "js-cookie"
 import { ArrowUpDown, MoreHorizontal } from "lucide-react"
+const token = Cookies.get("auth_token") || ''
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://default-base-url.com"
+const api = new RBACClient(BASE_URL, token)
 
 export type Dataname = {
     id: string
-    Roles: string
+    name: string
 }
 
 export const columns: ColumnDef<Dataname>[] = [
@@ -42,17 +47,17 @@ export const columns: ColumnDef<Dataname>[] = [
         enableHiding: false,
     },
     {
-        accessorKey: "Roles",
+        accessorKey: "name",
         header: ({ column }) => (
             <Button
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-                Role
+                Name
                 <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
         ),
-        cell: ({ row }) => <div className="lowercase">{row.getValue("Roles")}</div>,
+        cell: ({ row }) => <div className="lowercase">{row.getValue("name")}</div>,
     },
     {
         id: "actions",
@@ -76,8 +81,8 @@ export const columns: ColumnDef<Dataname>[] = [
                             Copy Role ID
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>View Role</DropdownMenuItem>
                         <DropdownMenuItem>Edit Role</DropdownMenuItem>
+                        <DropdownMenuItem onClick={async () => { await api.delRole(role.id) }}>Delete Role</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             )
