@@ -1,7 +1,7 @@
 export interface UserSignIn {
-    "access_token": string
-    "token_type": string
-    "username": string
-    "name": string
-
+    access_token: string
+    sub: string
+    username: string
+    roles: string[]
+    permissions: string[]
 }
