@@ -1,12 +1,16 @@
+import api from "@/lib/axios-client"
 
-import axios from "axios"
+export interface MenuItem {
+    id: string
+    title: string
+    path: string
+    icon: string
+    children: MenuItem[]
+    is_active?: boolean
+    parent_id?: string | null
+}
 
-export async function fetchSidebarMenu(token: string) {
-    const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL
-    const res = await axios.get(`${BASE_URL}/api/v1/pages/my`, {
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    })
+export async function fetchSidebarMenu(): Promise<MenuItem[]> {
+    const res = await api.get("/api/v1/pages/my")
     return res.data
 }

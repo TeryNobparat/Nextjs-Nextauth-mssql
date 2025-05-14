@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/context/AuthProvider"
-import { fetchSidebarMenu } from "@/services/menu_service"
+import { fetchSidebarMenu, MenuItem } from "@/services/menu_service"
 import { iconMapper } from "@/utils/icon-mapper"
 import { IconInnerShadowTop } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
@@ -19,19 +19,18 @@ import { SidebarSection } from "./SidebarSection"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
-  const [sections, setSections] = useState<any[]>([])
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([])
 
   useEffect(() => {
     const loadMenu = async () => {
-      if (!user?.access_token) return
       try {
-        const menu = await fetchSidebarMenu(user.access_token)
-        setSections(menu)
+        const menu = await fetchSidebarMenu()
+        setMenuItems(menu)
       } catch (error) {
         console.error("Failed to fetch menu:", error)
       }
     }
-    loadMenu()
+    if (user) loadMenu()
   }, [user])
 
   return (
@@ -49,17 +48,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {sections.map((section, index) => (
-          <SidebarSection
-            key={index}
-            type={section.type}
-            label={section.label}
-            items={section.items.map((item: { iconName: keyof typeof iconMapper }) => ({
-              ...item,
-              icon: iconMapper[item.iconName],
-            }))}
-          />
-        ))}
+        <SidebarSection
+          type="main"
+          label="Menu"
+          items={menuItems.map((item) => ({
+            title: item.title,
+            url: item.path,
+            icon: iconMapper[item.icon as keyof typeof iconMapper] ?? undefined,
+          }))}
+        />
       </SidebarContent>
       <SidebarFooter>
         {user && (

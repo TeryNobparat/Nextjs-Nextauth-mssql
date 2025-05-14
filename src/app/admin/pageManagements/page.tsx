@@ -1,5 +1,7 @@
 "use client"
 
+import { AddPageDialog } from "@/components/dialogs/add-page-dialog"
+import { ManagePageRolesDialog } from "@/components/dialogs/manage-page-roles-dialog"
 import { SiteHeader } from "@/components/side-bar/site-header"
 import { Button } from "@/components/ui/button"
 import {
@@ -8,7 +10,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
     Table,
     TableBody,
@@ -17,49 +19,45 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { IconPlus } from "@tabler/icons-react"
+import { PageItem, PageService } from "@/services/page_service"
+import { Role, RoleService } from "@/services/role_service"
+import { IconRefresh } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
-
-interface PageItem {
-    id: string
-    name: string
-    path: string
-    requiredPermission: string
-}
 
 export default function PageManagement() {
     const [pages, setPages] = useState<PageItem[]>([])
-    const [name, setName] = useState("")
-    const [path, setPath] = useState("")
-    const [permission, setPermission] = useState("")
+    const [roles, setRoles] = useState<Role[]>([])
+    const [pathFilter, setPathFilter] = useState("all")
+    const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        // TODO: fetch pages from backend
-        setPages([
-            {
-                id: "1",
-                name: "Dashboard",
-                path: "/dashboard",
-                requiredPermission: "can_view_dashboard",
-            },
-        ])
-    }, [])
-
-    const handleAddPage = () => {
-        if (!name || !path || !permission) return
-        const newPage: PageItem = {
-            id: crypto.randomUUID(),
-            name,
-            path,
-            requiredPermission: permission,
-        }
-        setPages((prev) => [...prev, newPage])
-        setName("")
-        setPath("")
-        setPermission("")
-        // TODO: POST to backend
+    const fetchPages = async () => {
+        const res = await PageService.getAll()
+        setPages(res)
     }
 
+    const fetchRoles = async () => {
+        const res = await RoleService.getAll()
+        setRoles(res)
+    }
+
+    useEffect(() => {
+        fetchPages()
+        fetchRoles()
+        setLoading(false)
+    }, [loading])
+
+    const handleUpdatePage = async (pageId: string, roleIds: string[], isActive: boolean) => {
+        await PageService.updateRoles(pageId, roleIds)
+        await PageService.updateStatus?.(pageId, isActive)
+        setLoading((prev) => !prev)
+    }
+
+    const filteredPages = pathFilter === "all"
+        ? pages
+        : pages.filter((p) => p.path?.startsWith(`/${pathFilter}`))
+
+    const roleMap = Object.fromEntries(roles.map((r) => [r.name, r.id]))
+    console.log("roleMap", pages)
     return (
         <div>
             <SiteHeader topic="Page Management" />
@@ -68,54 +66,56 @@ export default function PageManagement() {
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
                         <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs">
                             <Card className="@container/card">
-                                <CardHeader>
-                                    <CardTitle className="text-xl">Add Page</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="grid gap-4 md:grid-cols-3">
-                                        <Input
-                                            placeholder="Page name"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                        />
-                                        <Input
-                                            placeholder="Path (e.g. /reports)"
-                                            value={path}
-                                            onChange={(e) => setPath(e.target.value)}
-                                        />
-                                        <Input
-                                            placeholder="Required permission"
-                                            value={permission}
-                                            onChange={(e) => setPermission(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="mt-4 text-right">
-                                        <Button onClick={handleAddPage}>
-                                            <IconPlus className="mr-2 size-4" /> Add Page
+                                <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                                    <CardTitle className="text-xl">Pages</CardTitle>
+                                    <div className="flex flex-wrap gap-2 md:justify-end">
+                                        <AddPageDialog onSuccess={fetchPages} />
+                                        <Select value={pathFilter} onValueChange={setPathFilter}>
+                                            <SelectTrigger className="w-32">
+                                                <SelectValue placeholder="Filter Path" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">All</SelectItem>
+                                                <SelectItem value="admin">admin</SelectItem>
+                                                <SelectItem value="dashboard">dashboard</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <Button size="sm" variant="outline" onClick={fetchPages}>
+                                            <IconRefresh className="mr-2 size-4" /> Refresh
                                         </Button>
                                     </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="@container/card">
-                                <CardHeader>
-                                    <CardTitle className="text-xl">All Pages</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead>Name</TableHead>
+                                                <TableHead>Title</TableHead>
                                                 <TableHead>Path</TableHead>
-                                                <TableHead>Required Permission</TableHead>
+                                                <TableHead>Icon</TableHead>
+                                                <TableHead>Order</TableHead>
+                                                <TableHead>Active</TableHead>
+                                                <TableHead className="text-right">Manage</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pages.map((p) => (
+                                            {filteredPages.map((p) => (
                                                 <TableRow key={p.id}>
-                                                    <TableCell>{p.name}</TableCell>
+                                                    <TableCell>{p.title}</TableCell>
                                                     <TableCell>{p.path}</TableCell>
-                                                    <TableCell>{p.requiredPermission}</TableCell>
+                                                    <TableCell>{p.icon}</TableCell>
+                                                    <TableCell>{p.order_index}</TableCell>
+                                                    <TableCell>{p.is_active ? "✅" : "❌"}</TableCell>
+                                                    <TableCell className="text-right">
+                                                        <ManagePageRolesDialog
+                                                            pageId={p.id}
+                                                            pageTitle={p.title}
+                                                            currentRoles={p.roles ?? []}
+                                                            // currentRoles={(user.roles ?? []).map((name) => roleMap[name] ?? "")}
+                                                            availableRoles={roles}
+                                                            isActive={p.is_active ?? true}
+                                                            onSubmit={handleUpdatePage}
+                                                        />
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>

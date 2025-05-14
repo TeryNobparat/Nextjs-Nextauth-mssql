@@ -17,19 +17,37 @@ import { toast } from "sonner"
 
 export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
     const [open, setOpen] = useState(false)
-    const [name, setName] = useState("")
+    const [title, setTitle] = useState("")
     const [path, setPath] = useState("")
+    const [icon, setIcon] = useState("")
+    const [parentId, setParentId] = useState("")
+    const [orderIndex, setOrderIndex] = useState(0)
+    const [isActive, setIsActive] = useState(true)
     const [loading, setLoading] = useState(false)
 
     const handleSubmit = async () => {
-        if (!name.trim() || !path.trim()) return toast.error("All fields are required")
+        if (!title.trim() || !path.trim()) {
+            toast.error("Title and Path are required")
+            return
+        }
         try {
             setLoading(true)
-            await PageService.create({ name, path })
+            await PageService.create({
+                title,
+                path,
+                icon,
+                parent_id: parentId || null,
+                order_index: Number(orderIndex),
+                is_active: isActive,
+            })
             toast.success("Page created successfully")
-            setName("")
-            setPath("")
             setOpen(false)
+            setTitle("")
+            setPath("")
+            setIcon("")
+            setParentId("")
+            setOrderIndex(0)
+            setIsActive(true)
             onSuccess?.()
         } catch (err) {
             toast.error("Failed to create page")
@@ -51,22 +69,38 @@ export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
                 </DialogHeader>
                 <div className="grid gap-4 py-2">
                     <div className="grid gap-2">
-                        <Label htmlFor="page-name">Page Name</Label>
-                        <Input
-                            id="page-name"
-                            placeholder="e.g. Dashboard"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                        />
+                        <Label htmlFor="page-title">Title</Label>
+                        <Input id="page-title" value={title} onChange={(e) => setTitle(e.target.value)} />
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="page-path">Path</Label>
+                        <Input id="page-path" value={path} onChange={(e) => setPath(e.target.value)} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="page-icon">Icon</Label>
+                        <Input id="page-icon" value={icon} onChange={(e) => setIcon(e.target.value)} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="parent-id">Parent ID (optional)</Label>
+                        <Input id="parent-id" value={parentId} onChange={(e) => setParentId(e.target.value)} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="order-index">Order Index</Label>
                         <Input
-                            id="page-path"
-                            placeholder="e.g. /dashboard"
-                            value={path}
-                            onChange={(e) => setPath(e.target.value)}
+                            id="order-index"
+                            type="number"
+                            value={orderIndex}
+                            onChange={(e) => setOrderIndex(Number(e.target.value))}
                         />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="is-active"
+                            checked={isActive}
+                            onChange={(e) => setIsActive(e.target.checked)}
+                        />
+                        <Label htmlFor="is-active">Is Active</Label>
                     </div>
                 </div>
                 <div className="flex justify-end">
