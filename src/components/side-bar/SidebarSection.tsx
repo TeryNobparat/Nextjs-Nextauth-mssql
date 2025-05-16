@@ -1,47 +1,51 @@
 "use client"
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import {
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { type Icon } from "@tabler/icons-react"
 
-export type SidebarItem = {
+interface SidebarItem {
     title: string
     url: string
-    icon?: Icon
+    icon?: React.ComponentType<{ className?: string }>
 }
 
-export function SidebarSection({
-    type,
-    label,
-    items,
-}: {
-    type: "main" | "documents" | "secondary"
-    label?: string
+interface SidebarSectionProps {
+    label: string
+    type: "main" | "divider"
     items: SidebarItem[]
-}) {
+}
+
+export function SidebarSection({ label, type, items }: SidebarSectionProps) {
+    if (!items.length) return null
+
     return (
-        <SidebarGroup className={type === "secondary" ? "mt-auto" : ""}>
-            {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
-            <SidebarGroupContent>
-                <SidebarMenu>
-                    {items.map((item) => (
-                        <SidebarMenuItem key={item.title}>
-                            <SidebarMenuButton asChild>
-                                <a href={item.url} className="flex items-center gap-2">
-                                    {item.icon && <item.icon className="size-4" />}
-                                    <span>{item.title}</span>
-                                </a>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
-            </SidebarGroupContent>
-        </SidebarGroup>
+        <Accordion type="multiple" className="w-full px-1">
+            <AccordionItem value={`section-${label}`}>
+                <AccordionTrigger className="px-2 text-sm font-semibold uppercase">
+                    {label}
+                </AccordionTrigger>
+                <AccordionContent>
+                    <SidebarMenu className="pl-1">
+                        {items.map((item) => {
+                            const Icon = item.icon
+                            return (
+                                <SidebarMenuItem key={item.url}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url} className="flex items-center gap-2 px-2 py-1.5 text-sm">
+                                            {Icon && <Icon className="w-4 h-4 text-muted-foreground" />}
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )
+                        })}
+                    </SidebarMenu>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
     )
 }

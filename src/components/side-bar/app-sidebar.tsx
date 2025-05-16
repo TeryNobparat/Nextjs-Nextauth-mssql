@@ -33,6 +33,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (user) loadMenu()
   }, [user])
 
+  const rootMenus = menuItems.filter((item) => item.parent_id === null)
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -48,15 +50,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarSection
-          type="main"
-          label="Menu"
-          items={menuItems.map((item) => ({
-            title: item.title,
-            url: item.path,
-            icon: iconMapper[item.icon as keyof typeof iconMapper] ?? undefined,
-          }))}
-        />
+        {rootMenus.map((root) => (
+          <SidebarSection
+            key={root.id}
+            type="main"
+            label={root.title}
+            items={(root.children ?? []).map((child) => ({
+              title: child.title,
+              url: child.path,
+              icon: iconMapper[child.icon as keyof typeof iconMapper] ?? undefined,
+            }))}
+          />
+        ))}
       </SidebarContent>
       <SidebarFooter>
         {user && (

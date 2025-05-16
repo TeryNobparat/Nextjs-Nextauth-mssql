@@ -5,6 +5,7 @@ export interface MenuItem {
     title: string
     path: string
     icon: string
+    order_index: number
     children: MenuItem[]
     is_active?: boolean
     parent_id?: string | null

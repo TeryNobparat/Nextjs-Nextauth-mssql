@@ -10,9 +10,10 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { PageService } from "@/services/page_service"
 import { IconPlus } from "@tabler/icons-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
@@ -24,6 +25,16 @@ export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
     const [orderIndex, setOrderIndex] = useState(0)
     const [isActive, setIsActive] = useState(true)
     const [loading, setLoading] = useState(false)
+    const [parentOptions, setParentOptions] = useState<{ id: string; title: string }[]>([])
+
+    useEffect(() => {
+        const fetchParents = async () => {
+            const allPages = await PageService.getAll()
+            const parents = allPages.filter((p) => p.parent_id === null)
+            setParentOptions(parents)
+        }
+        if (open) fetchParents()
+    }, [open])
 
     const handleSubmit = async () => {
         if (!title.trim() || !path.trim()) {
@@ -36,7 +47,7 @@ export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
                 title,
                 path,
                 icon,
-                parent_id: parentId || null,
+                parent_id: parentId === "none" ? null : parentId,
                 order_index: Number(orderIndex),
                 is_active: isActive,
             })
@@ -81,8 +92,20 @@ export function AddPageDialog({ onSuccess }: { onSuccess?: () => void }) {
                         <Input id="page-icon" value={icon} onChange={(e) => setIcon(e.target.value)} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="parent-id">Parent ID (optional)</Label>
-                        <Input id="parent-id" value={parentId} onChange={(e) => setParentId(e.target.value)} />
+                        <Label htmlFor="parent-id">Parent Page</Label>
+                        <Select value={parentId} onValueChange={setParentId}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select parent page" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">None</SelectItem>
+                                {parentOptions.map((p) => (
+                                    <SelectItem key={p.id} value={p.id}>
+                                        {p.title}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="order-index">Order Index</Label>

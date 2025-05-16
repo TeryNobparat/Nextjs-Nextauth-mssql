@@ -8,20 +8,20 @@ export interface Permission {
 
 export const PermissionService = {
     async getAll(): Promise<Permission[]> {
-        const res = await api.get("/api/v1/permission")
+        const res = await api.get("/api/v1/permissions/all")
         return res.data
     },
 
     async create(name: string): Promise<Permission> {
-        const res = await api.post("/api/v1/permission/add-permission", { name })
+        const res = await api.post("/api/v1/permissions/add-permission", { name })
         return res.data
     },
 
     async delete(permissionId: string) {
-        return api.delete(`/api/v1/permission/delete/${permissionId}`)
+        return api.delete(`/api/v1/permissions/delete/${permissionId}`)
     },
 
-    async assignToRole(permissionId: string, roleId: string) {
-        return api.post(`/api/v1/permission/${permissionId}/assign`, { roleId })
+    async assignToRoles(permissionId: string, roleIds: string[]) {
+        return api.post(`/api/v1/permissions/${permissionId}/assign`, roleIds)
     },
 }
