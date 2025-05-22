@@ -12,108 +12,99 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/context/AuthProvider";
+import { IdMetal, IdMetalService, IdMetalStatusUpdate } from "@/services/curing/idmetal_service";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useRef, useState } from "react";
 
-interface IdMetalScannerProps {
-    press: string
-    metal_id: string
-}
-
 interface IdMetalScannerHistoryProps {
-    press: string
-    spec: string
-    actual: string
-    status: boolean
+    press: string;
+    spec: string;
+    actual: string;
+    status: boolean;
 }
-
-const mockData: IdMetalScannerProps[] = [
-    { press: "J06R", metal_id: "Y101023" },
-    { press: "PressB", metal_id: "M67890" },
-    { press: "PressC", metal_id: "M54321" },
-]
-
-const mockHistory: IdMetalScannerHistoryProps[] = [
-    { press: "PressA", spec: "M12345", actual: "M12345", status: true },
-    { press: "PressB", spec: "M67890", actual: "M67890", status: true },
-    { press: "PressC", spec: "M54321", actual: "M54321", status: true },
-    { press: "PressD", spec: "M11111", actual: "M11111", status: true },
-    { press: "PressE", spec: "M22222", actual: "M22222", status: true },
-    { press: "PressF", spec: "M33333", actual: "M33333", status: true },
-    { press: "PressG", spec: "M44444", actual: "M44444", status: true },
-    { press: "PressH", spec: "M55555", actual: "M55555", status: true },
-    { press: "PressI", spec: "M66666", actual: "M66666", status: true },
-    { press: "PressJ", spec: "M77777", actual: "M77777", status: true },
-]
 
 export default function IdMetalScanner() {
-    const [press, setPress] = useState("")
-    const [metalId, setMetalId] = useState("")
-    const [matchedPress, setMatchedPress] = useState<IdMetalScannerProps | null>(null)
-    const [result, setResult] = useState("")
-    const [history, setHistory] = useState<IdMetalScannerHistoryProps[]>(mockHistory)
+    const [press, setPress] = useState("");
+    const [metalId, setMetalId] = useState("");
+    const [matchedPress, setMatchedPress] = useState<IdMetal | null>(null);
+    const [result, setResult] = useState("");
+    const [history, setHistory] = useState<IdMetalScannerHistoryProps[]>([]);
+    const { user } = useAuth();
 
-    const metalInputRef = useRef<HTMLInputElement>(null)
-    const pressInputRef = useRef<HTMLInputElement>(null)
+    const metalInputRef = useRef<HTMLInputElement>(null);
+    const pressInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        if (!matchedPress) {
-            pressInputRef.current?.focus()
-        }
-    }, [matchedPress])
 
     useEffect(() => {
         if (matchedPress) {
-            metalInputRef.current?.focus()
+            metalInputRef.current?.focus();
         }
-    }, [matchedPress])
+    }, [matchedPress]);
 
     useEffect(() => {
-        setResult("")
-    }, [press, metalId])
+        setResult("");
+    }, [press, metalId]);
 
-    const handlePressSubmit = () => {
-        const found = mockData.find((item) => item.press === press.trim())
-        if (found) {
-            setMatchedPress(found)
-        } else {
-            alert("Press not found")
-            setMatchedPress(null)
+    const handlePressSubmit = async () => {
+        try {
+            const res = await IdMetalService.getIdmetal(press.trim());
+            if (res) {
+                setMatchedPress(res);
+            } else {
+                alert("❌ Press not found");
+                setMatchedPress(null);
+            }
+        } catch (error) {
+            console.error("Error fetching press data:", error);
+            alert("❌ Error fetching press data");
         }
-    }
+    };
 
-    const handleMetalCheck = () => {
-        if (!matchedPress) return
-        const actual = metalId.trim()
-        const expected = matchedPress.metal_id
-        const isMatch = actual === expected
+    const handleMetalCheck = async () => {
+        if (!matchedPress) return;
+        const actual = metalId.trim();
+        const expected = matchedPress.ID_Metal;
+        const isMatch = actual === expected;
 
-        setResult(isMatch ? "✅ OK" : "❌ Incorrect Metal ID")
+        setResult(isMatch ? "✅ OK" : "❌ Incorrect Metal ID");
         setHistory((prev) => [
             {
-                press: matchedPress.press,
+                press: matchedPress.PressNo,
                 spec: expected,
                 actual,
                 status: isMatch,
             },
             ...prev,
-        ])
+        ]);
 
         if (isMatch) {
-            setTimeout(() => {
-                setResult("")
-                setPress("")
-                setMetalId("")
-                setMatchedPress(null)
-            }, 3000)
+            const data: IdMetalStatusUpdate = {
+                TyreSize: matchedPress.Size,
+                IDMetal: actual,
+                Flg: "1",
+                UserScan: user?.username ?? "ERRORS",
+            };
+
+            try {
+                await IdMetalService.updateStatusIdmetal(press, data);
+                alert("✅ OK");
+                setMatchedPress(null);
+                setPress("");
+                setMetalId("");
+            } catch (error) {
+                console.error("Error updating metal status:", error);
+                alert("❌ Failed to update metal status");
+            }
         } else {
-            setMetalId("")
+            setMetalId("");
+            alert("❌ Incorrect Metal ID");
         }
-    }
+    };
 
     const filteredHistory = press.trim()
         ? history.filter((item) => item.press === press.trim())
-        : history
+        : history;
 
     return (
         <div className="flex flex-1 flex-col">
@@ -137,9 +128,9 @@ export default function IdMetalScanner() {
                                         onChange={(e) => setPress(e.target.value)}
                                         onKeyDown={(e) => {
                                             if (!["Enter", "Backspace", "Tab"].includes(e.key)) {
-                                                e.preventDefault()
+                                                e.preventDefault();
                                             }
-                                            if (e.key === "Enter") handlePressSubmit()
+                                            if (e.key === "Enter") handlePressSubmit();
                                         }}
                                     />
                                 </FormItem>
@@ -147,7 +138,7 @@ export default function IdMetalScanner() {
                                 {matchedPress && (
                                     <>
                                         <div className="text-sm mb-2 text-muted-foreground">
-                                            Matched Press: <b>{matchedPress.press}</b>
+                                            Matched Press: <b>{matchedPress.PressNo}</b> ID Metal : <b>{matchedPress.ID_Metal}</b>
                                         </div>
                                         <FormItem className="mb-4">
                                             <Label htmlFor="metal_id">Metal ID</Label>
@@ -159,9 +150,9 @@ export default function IdMetalScanner() {
                                                 onChange={(e) => setMetalId(e.target.value)}
                                                 onKeyDown={(e) => {
                                                     if (!["Enter", "Backspace", "Tab"].includes(e.key)) {
-                                                        e.preventDefault()
+                                                        e.preventDefault();
                                                     }
-                                                    if (e.key === "Enter") handleMetalCheck()
+                                                    if (e.key === "Enter") handleMetalCheck();
                                                 }}
                                             />
                                         </FormItem>
@@ -191,7 +182,9 @@ export default function IdMetalScanner() {
                                                 <TableCell>{item.press}</TableCell>
                                                 <TableCell>{item.spec}</TableCell>
                                                 <TableCell>{item.actual}</TableCell>
-                                                <TableCell>{item.status ? "✅ OK" : "❌ Incorrect Metal ID"}</TableCell>
+                                                <TableCell>
+                                                    {item.status ? "✅ OK" : "❌ Incorrect Metal ID"}
+                                                </TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -202,5 +195,5 @@ export default function IdMetalScanner() {
                 </div>
             </div>
         </div>
-    )
+    );
 }
