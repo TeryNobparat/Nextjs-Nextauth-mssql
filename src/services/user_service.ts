@@ -15,7 +15,6 @@ export interface User {
 export const UserService = {
     async getAll(): Promise<User[]> {
         const res = await api.get("/api/v1/user/all")
-        console.log(res.data)
         return res.data
     },
 

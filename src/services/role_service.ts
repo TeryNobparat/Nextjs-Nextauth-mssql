@@ -6,9 +6,15 @@ export interface Role {
     permissions?: string[]
 }
 
+export interface UserRole {
+    id: string
+    name: string
+}
+
 export const RoleService = {
     async getAll(): Promise<Role[]> {
         const res = await api.get("/api/v1/roles/all")
+        console.log("Roles fetched:", res.data)
         return res.data
     },
 

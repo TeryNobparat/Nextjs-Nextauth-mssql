@@ -1,6 +1,6 @@
 "use client"
 
-import { ManageUserDialog } from "@/components/dialogs/manage-user-dialog"
+import { ManageUserSheet } from "@/components/sheets/users-managements-sheet"
 import { SiteHeader } from "@/components/side-bar/site-header"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,16 +17,30 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Role, RoleService } from "@/services/role_service"
 import { User, UserService } from "@/services/user_service"
 import { IconRefresh } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
 
 export default function AllUsersPage() {
     const [users, setUsers] = useState<User[]>([])
+    const [roles, setRoles] = useState<Role[]>([]);
+    const [loading, setLoading] = useState(false);
 
     const fetchUsers = async () => {
-        const res = await UserService.getAll()
-        setUsers(res)
+        setLoading(true);
+        try {
+            const [userRes, roleRes] = await Promise.all([
+                UserService.getAll(),
+                RoleService.getAll(),
+            ]);
+            setUsers(userRes);
+            setRoles(roleRes);
+        } catch (error) {
+            console.error("Failed to fetch users/roles", error);
+        } finally {
+            setLoading(false);
+        }
     }
 
     useEffect(() => {
@@ -64,10 +78,13 @@ export default function AllUsersPage() {
                                                     <TableCell>{user.username}</TableCell>
                                                     <TableCell>{user.roles?.join(", ")}</TableCell>
                                                     <TableCell className="text-right">
-                                                        <ManageUserDialog
+                                                        <ManageUserSheet
                                                             userId={user.id}
                                                             userName={user.full_name}
+                                                            currentRoles={user.roles ?? []}
+                                                            availableRoles={roles}
                                                             onSuccess={fetchUsers}
+
                                                         />
                                                     </TableCell>
                                                 </TableRow>

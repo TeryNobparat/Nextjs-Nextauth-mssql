@@ -17,16 +17,24 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Permission, PermissionService } from "@/services/permission_service"
 import { Role, RoleService } from "@/services/role_service"
 import { IconSettings } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
 
 export default function RoleManagementPage() {
     const [roles, setRoles] = useState<Role[]>([])
+    const [perm, setPerm] = useState<Permission[]>([])
+
+
 
     const fetchRoles = async () => {
-        const res = await RoleService.getAll()
-        setRoles(res)
+        const [roleRes, permRes] = await Promise.all([
+            RoleService.getAll(),
+            PermissionService.getAll(),
+        ]);
+        setRoles(roleRes)
+        setPerm(permRes)
     }
 
     useEffect(() => {

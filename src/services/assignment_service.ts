@@ -2,8 +2,7 @@ import api from "@/lib/axios-client";
 
 export const AssignmentService = {
     async assignRoleToUser(userId: string, roles: string[]): Promise<void> {
-        console.log("Assigning roles to user", userId, roles);
-        await api.put(`/api/v1/users/${userId}/roles`, { roles })
+        await api.post(`/api/v1/user/${userId}/roles`, roles)
     },
 
     async assignPageToRole(pageId: string, roles: string[]): Promise<void> {
