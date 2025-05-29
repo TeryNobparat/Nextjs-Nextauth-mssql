@@ -61,7 +61,6 @@ export function ManageUserSheet({
             const validSelected = getValidRoleIds()
 
             if (JSON.stringify(validSelected.sort()) !== JSON.stringify(currentRoles.sort())) {
-                console.log("Updating roles", validSelected)
                 await AssignmentService.assignRoleToUser(userId, validSelected)
                 toast.success("Roles updated")
                 changed = true

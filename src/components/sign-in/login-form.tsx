@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label"
 import { useAuth } from "@/context/AuthProvider"
 import { cn } from "@/lib/utils"
 import { loginRequest } from "@/services/auth_service"
+import Link from 'next/link'
 import { useState } from "react"
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
@@ -77,9 +78,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
             </Button>
             <div className="mt-4 text-center text-sm">
               Don&apos;t have an account?{" "}
-              <a href="#" className="underline underline-offset-4">
-                Sign up
-              </a>
+              <Link href="/register" className="underline underline-offset-4">Sign up</Link>
             </div>
           </form>
         </CardContent>

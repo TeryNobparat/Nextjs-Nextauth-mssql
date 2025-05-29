@@ -57,7 +57,6 @@ export function ManagePageRolesDialog({
             setLoading(false)
         }
     }
-    console.log("selected", currentRoles)
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

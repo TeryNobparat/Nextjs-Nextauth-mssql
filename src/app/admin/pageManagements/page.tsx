@@ -1,7 +1,7 @@
 "use client"
 
 import { AddPageDialog } from "@/components/dialogs/add-page-dialog"
-import { ManagePageRolesDialog } from "@/components/dialogs/manage-page-roles-dialog"
+import { PagesManagerSheet } from "@/components/sheets/PagesManagements"
 import { SiteHeader } from "@/components/side-bar/site-header"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,13 +20,11 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { PageItem, PageService } from "@/services/page_service"
-import { Role, RoleService } from "@/services/role_service"
 import { IconRefresh } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
 
 export default function PageManagement() {
     const [pages, setPages] = useState<PageItem[]>([])
-    const [roles, setRoles] = useState<Role[]>([])
     const [pathFilter, setPathFilter] = useState("all")
     const [loading, setLoading] = useState(false)
 
@@ -35,14 +33,9 @@ export default function PageManagement() {
         setPages(res)
     }
 
-    const fetchRoles = async () => {
-        const res = await RoleService.getAll()
-        setRoles(res)
-    }
 
     useEffect(() => {
         fetchPages()
-        fetchRoles()
         setLoading(false)
     }, [loading])
 
@@ -56,8 +49,6 @@ export default function PageManagement() {
         ? pages
         : pages.filter((p) => p.path?.startsWith(`/${pathFilter}`))
 
-    const roleMap = Object.fromEntries(roles.map((r) => [r.name, r.id]))
-    console.log("roleMap", pages)
     return (
         <div>
             <SiteHeader topic="Page Management" />
@@ -106,14 +97,11 @@ export default function PageManagement() {
                                                     <TableCell>{p.order_index}</TableCell>
                                                     <TableCell>{p.is_active ? "✅" : "❌"}</TableCell>
                                                     <TableCell className="text-right">
-                                                        <ManagePageRolesDialog
+                                                        <PagesManagerSheet
                                                             pageId={p.id}
                                                             pageTitle={p.title}
-                                                            currentRoles={p.roles ?? []}
-                                                            // currentRoles={(user.roles ?? []).map((name) => roleMap[name] ?? "")}
-                                                            availableRoles={roles}
-                                                            isActive={p.is_active ?? true}
-                                                            onSubmit={handleUpdatePage}
+                                                            pagedetail={pages.find(page => page.id === p.id) ?? {} as PageItem}
+                                                            onSuccess={fetchPages}
                                                         />
                                                     </TableCell>
                                                 </TableRow>

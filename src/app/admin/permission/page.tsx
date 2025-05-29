@@ -1,7 +1,7 @@
 "use client"
 
 import { AddPermissionDialog } from "@/components/dialogs/add-permission-dialog"
-import { AssignPermissionDialog } from "@/components/dialogs/assign-permission-dialog"
+import { RemovePermissionDialog } from "@/components/dialogs/remove-permission-dialog"
 import { SiteHeader } from "@/components/side-bar/site-header"
 import { Button } from "@/components/ui/button"
 import {
@@ -63,7 +63,7 @@ export default function PermissionManagementPage() {
                                             <TableRow key={perm.id}>
                                                 <TableCell>{perm.name}</TableCell>
                                                 <TableCell className="text-right">
-                                                    <AssignPermissionDialog
+                                                    <RemovePermissionDialog
                                                         permissionId={perm.id}
                                                         permissionName={perm.name}
                                                         onSuccess={fetchPermissions}

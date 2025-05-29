@@ -1,8 +1,8 @@
 "use client"
 
 import { AddRoleDialog } from "@/components/dialogs/add-role-dialog"
+import { RolesManagerSheet } from "@/components/sheets/RolesManagements"
 import { SiteHeader } from "@/components/side-bar/site-header"
-import { Button } from "@/components/ui/button"
 import {
     Card,
     CardContent,
@@ -17,25 +17,32 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { PageItem, PageService } from "@/services/page_service"
 import { Permission, PermissionService } from "@/services/permission_service"
 import { Role, RoleService } from "@/services/role_service"
-import { IconSettings } from "@tabler/icons-react"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 export default function RoleManagementPage() {
     const [roles, setRoles] = useState<Role[]>([])
     const [perm, setPerm] = useState<Permission[]>([])
-
-
+    const [pages, setPages] = useState<PageItem[]>([])
 
     const fetchRoles = async () => {
-        const [roleRes, permRes] = await Promise.all([
+        const [roleRes, permRes, pagesRes] = await Promise.all([
             RoleService.getAll(),
             PermissionService.getAll(),
-        ]);
+            PageService.getAll()
+        ])
         setRoles(roleRes)
         setPerm(permRes)
+        setPages(pagesRes)
     }
+
+    const permissionNameMap = useMemo(() => {
+        const map = new Map<string, string>()
+        perm.forEach((p) => map.set(p.id, p.name))
+        return map
+    }, [perm])
 
     useEffect(() => {
         fetchRoles()
@@ -63,14 +70,24 @@ export default function RoleManagementPage() {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {roles.map((role: any) => (
+                                            {roles.map((role) => (
                                                 <TableRow key={role.id}>
                                                     <TableCell>{role.name}</TableCell>
-                                                    <TableCell>{(role.permissions ?? []).join(", ")}</TableCell>
+                                                    <TableCell>
+                                                        {(role.permissions ?? [])
+                                                            .map((permId: string) => permissionNameMap.get(permId) ?? permId)
+                                                            .join(", ")}
+                                                    </TableCell>
                                                     <TableCell className="text-right">
-                                                        <Button size="sm" variant="outline">
-                                                            <IconSettings className="mr-2 size-4" /> Edit Permissions
-                                                        </Button>
+                                                        <RolesManagerSheet
+                                                            roleID={role.id}
+                                                            roleName={role.name}
+                                                            currentPermission={role.permissions ?? []}
+                                                            currentPages={role.pages ?? []}
+                                                            availablePermission={perm}
+                                                            availablePage={pages}
+                                                            onSuccess={fetchRoles}
+                                                        />
                                                     </TableCell>
                                                 </TableRow>
                                             ))}

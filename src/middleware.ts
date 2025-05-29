@@ -8,7 +8,6 @@ interface DecodedJWT {
 
 const protectedRoutes: Record<string, string[]> = {
     "/admin": ["Admin", "Gods"],
-    "/dashboard": ["User", "Admin", "Gods"],
 }
 
 export function middleware(request: NextRequest) {

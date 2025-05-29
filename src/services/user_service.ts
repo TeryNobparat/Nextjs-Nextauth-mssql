@@ -11,6 +11,16 @@ export interface User {
     created_at: string
 }
 
+export interface UserRegister {
+    username: string
+    full_name: string
+    table_tel: string
+    fast_tel: string
+    email: string
+    password: string
+    is_active: boolean
+}
+
 
 export const UserService = {
     async getAll(): Promise<User[]> {
@@ -23,7 +33,8 @@ export const UserService = {
         return res.data
     },
 
-    async register(data: { name: string; username: string; password: string }): Promise<void> {
+    async register(data: UserRegister): Promise<void> {
+        console.log(data)
         await api.post("/api/v1/user/register", data)
     },
 

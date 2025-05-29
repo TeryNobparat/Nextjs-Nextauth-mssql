@@ -4,6 +4,7 @@ export interface Role {
     id: string
     name: string
     permissions?: string[]
+    pages?: string[]
 }
 
 export interface UserRole {
@@ -14,7 +15,6 @@ export interface UserRole {
 export const RoleService = {
     async getAll(): Promise<Role[]> {
         const res = await api.get("/api/v1/roles/all")
-        console.log("Roles fetched:", res.data)
         return res.data
     },
 
@@ -26,11 +26,6 @@ export const RoleService = {
     async delete(roleId: string) {
         return api.delete(`/api/v1/roles/delete/${roleId}`)
     },
-
-    async updatePermissions(roleId: string, permissions: string[]) {
-        return api.put(`/api/v1/roles/${roleId}/permissions`, { permissions })
-    },
-
 
     async getRoleByUserId(userId: string): Promise<string[]> {
         const res = await api.get(`/api/v1/roles/user/${userId}`)

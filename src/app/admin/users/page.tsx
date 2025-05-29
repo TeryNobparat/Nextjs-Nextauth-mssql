@@ -1,6 +1,6 @@
 "use client"
 
-import { ManageUserSheet } from "@/components/sheets/users-managements-sheet"
+import { ManageUserSheet } from "@/components/sheets/UserManagements"
 import { SiteHeader } from "@/components/side-bar/site-header"
 import { Button } from "@/components/ui/button"
 import {
